@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Student reviews live in the `reviews` table (public read + public insert, limits enforced by CHECK constraints); demo reviews stay in `src/data/reviews.ts` and are shown alongside, always labelled. Why: real posts must persist while demo content stays clearly marked.
+- Review input rules live in `src/lib/review-validation.ts` and must match the table's CHECK limits. Why: one place to test the rules.
