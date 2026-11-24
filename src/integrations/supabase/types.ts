@@ -14,36 +14,324 @@ export type Database = {
   }
   public: {
     Tables: {
+      accreditation: {
+        Row: {
+          accreditation_name: string
+          created_at: string
+          grade_or_status: string | null
+          id: string
+          institution_id: string
+          source_url: string | null
+          validity: string | null
+        }
+        Insert: {
+          accreditation_name: string
+          created_at?: string
+          grade_or_status?: string | null
+          id?: string
+          institution_id: string
+          source_url?: string | null
+          validity?: string | null
+        }
+        Update: {
+          accreditation_name?: string
+          created_at?: string
+          grade_or_status?: string | null
+          id?: string
+          institution_id?: string
+          source_url?: string | null
+          validity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "accreditation_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      courses: {
+        Row: {
+          annual_fees: number | null
+          course_name: string
+          created_at: string
+          duration: string | null
+          id: string
+          institution_id: string
+          source_url: string | null
+        }
+        Insert: {
+          annual_fees?: number | null
+          course_name: string
+          created_at?: string
+          duration?: string | null
+          id?: string
+          institution_id: string
+          source_url?: string | null
+        }
+        Update: {
+          annual_fees?: number | null
+          course_name?: string
+          created_at?: string
+          duration?: string | null
+          id?: string
+          institution_id?: string
+          source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "courses_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      data_sources: {
+        Row: {
+          created_at: string
+          id: string
+          institution_id: string
+          last_checked: string | null
+          source_name: string
+          source_url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          institution_id: string
+          last_checked?: string | null
+          source_name: string
+          source_url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          institution_id?: string
+          last_checked?: string | null
+          source_name?: string
+          source_url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "data_sources_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      facilities: {
+        Row: {
+          created_at: string
+          hostel: string | null
+          id: string
+          institution_id: string
+          laboratories: string | null
+          library: string | null
+          other_facilities: string | null
+          sports: string | null
+          transport: string | null
+        }
+        Insert: {
+          created_at?: string
+          hostel?: string | null
+          id?: string
+          institution_id: string
+          laboratories?: string | null
+          library?: string | null
+          other_facilities?: string | null
+          sports?: string | null
+          transport?: string | null
+        }
+        Update: {
+          created_at?: string
+          hostel?: string | null
+          id?: string
+          institution_id?: string
+          laboratories?: string | null
+          library?: string | null
+          other_facilities?: string | null
+          sports?: string | null
+          transport?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "facilities_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: true
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      institutions: {
+        Row: {
+          address: string | null
+          city: string | null
+          created_at: string
+          district: string | null
+          id: string
+          institution_type: string | null
+          introduction: string | null
+          last_verified_at: string | null
+          logo_url: string | null
+          name: string
+          official_website: string | null
+          slug: string
+          source_url: string | null
+          state: string
+          updated_at: string
+          verification_status: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          district?: string | null
+          id?: string
+          institution_type?: string | null
+          introduction?: string | null
+          last_verified_at?: string | null
+          logo_url?: string | null
+          name: string
+          official_website?: string | null
+          slug: string
+          source_url?: string | null
+          state?: string
+          updated_at?: string
+          verification_status?: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          created_at?: string
+          district?: string | null
+          id?: string
+          institution_type?: string | null
+          introduction?: string | null
+          last_verified_at?: string | null
+          logo_url?: string | null
+          name?: string
+          official_website?: string | null
+          slug?: string
+          source_url?: string | null
+          state?: string
+          updated_at?: string
+          verification_status?: string
+        }
+        Relationships: []
+      }
+      placements: {
+        Row: {
+          average_package: number | null
+          course_name: string | null
+          created_at: string
+          highest_package: number | null
+          id: string
+          institution_id: string
+          placement_percentage: number | null
+          placement_year: number | null
+          source_url: string | null
+        }
+        Insert: {
+          average_package?: number | null
+          course_name?: string | null
+          created_at?: string
+          highest_package?: number | null
+          id?: string
+          institution_id: string
+          placement_percentage?: number | null
+          placement_year?: number | null
+          source_url?: string | null
+        }
+        Update: {
+          average_package?: number | null
+          course_name?: string | null
+          created_at?: string
+          highest_package?: number | null
+          id?: string
+          institution_id?: string
+          placement_percentage?: number | null
+          placement_year?: number | null
+          source_url?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "placements_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reviews: {
         Row: {
           author_name: string
           body: string
           created_at: string
           id: string
+          institution_id: string | null
           institution_slug: string
           program: string | null
           rating: number
           title: string
+          verification_status: string
         }
         Insert: {
           author_name?: string
           body: string
           created_at?: string
           id?: string
+          institution_id?: string | null
           institution_slug: string
           program?: string | null
           rating: number
           title: string
+          verification_status?: string
         }
         Update: {
           author_name?: string
           body?: string
           created_at?: string
           id?: string
+          institution_id?: string | null
           institution_slug?: string
           program?: string | null
           rating?: number
           title?: string
+          verification_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reviews_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -52,10 +340,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
+      institution_is_public: { Args: { _id: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "moderator" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -182,6 +477,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "moderator", "user"],
+    },
   },
 } as const

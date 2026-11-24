@@ -7,3 +7,6 @@
 - [x] About Us: team Charu, Manmohan Panchal, Sahil Sharma — JECRC University
 - [x] Database table for student reviews (anyone can read and post)
 - [x] AI Assistant chat page
+- [ ] Structured official-data tables (institutions, courses, placements, facilities, accreditation, data_sources) + admin protection
+- [ ] Reviews: verification status + link to institution
+- [ ] Pages use verified database records where available, demo data otherwise
