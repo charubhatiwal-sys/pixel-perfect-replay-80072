@@ -8,7 +8,8 @@
 - [x] Database table for student reviews (anyone can read and post)
 - [x] AI Assistant chat page
 - [x] Restore working AI assistant answers and verify a real question
-- [ ] Structured official-data tables (institutions, courses, placements, facilities, accreditation, data_sources) + admin protection
-- [ ] Reviews: verification status + link to institution
+- [x] Structured official-data tables (institutions, courses, placements, facilities, accreditation, data_sources) + admin protection
+- [x] Reviews: verification status + link to institution
 - [ ] Pages use verified database records where available, demo data otherwise
 - [ ] Publish to Vercel: connect GitHub Git sync, then import repo with the project's settings
+- [ ] GitHub repo Campus-AI-1: connect in Project settings -> Git (needs the user's GitHub account, so it's their click)
