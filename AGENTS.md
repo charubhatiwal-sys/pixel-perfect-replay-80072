@@ -30,5 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- The assistant calls Lovable AI from its server route and adapts typed Responses events into plain text; this keeps credentials private and matches the chat's streaming reader.
 - Student reviews live in the `reviews` table (public read + public insert, limits enforced by CHECK constraints); demo reviews stay in `src/data/reviews.ts` and are shown alongside, always labelled. Why: real posts must persist while demo content stays clearly marked.
 - Review input rules live in `src/lib/review-validation.ts` and must match the table's CHECK limits. Why: one place to test the rules.

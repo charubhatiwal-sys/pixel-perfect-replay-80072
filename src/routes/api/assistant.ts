@@ -1,5 +1,6 @@
 
 import { createFileRoute } from "@tanstack/react-router";
+import { GatewayError, streamResponse } from "@lovable.dev/ai-gateway";
 
 interface ChatTurn {
   role: "user" | "assistant";
@@ -8,6 +9,17 @@ interface ChatTurn {
 
 const MAX_TURNS = 20;
 const MAX_CHARS = 2000;
+
+function answerError(error: unknown): string {
+  if (error instanceof GatewayError) {
+    console.error("Assistant AI error", { code: error.code, status: error.httpStatus, ids: error.ids });
+    if (error.httpStatus === 402) return "AI credits are unavailable. Please ask the site owner to add credits.";
+    if (error.httpStatus === 429) return "The assistant is busy. Please try again in a moment.";
+  } else {
+    console.error("Assistant request failed");
+  }
+  return "I couldn't finish answering right now. Please try again.";
+}
 
 function parseBody(raw: unknown): ChatTurn[] | null {
   if (
@@ -58,77 +70,39 @@ export const Route = createFileRoute("/api/assistant")({
             );
           }
 
-          const apiKey = process.env['GEMINI_API_KEY'];
-
-          if (!apiKey) {
-            return Response.json(
-              { error: "Gemini API key is not configured." },
-              { status: 500 }
-            );
-          }
-
           const { buildAssistantInstructions } =
             await import("@/lib/assistant-prompt");
-
-          const response = await fetch(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
+          const stream = await streamResponse(
             {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": apiKey,
-              },
-              body: JSON.stringify({
-                systemInstruction: {
-                  parts: [
-                    {
-                      text: buildAssistantInstructions(),
-                    },
-                  ],
-                },
-                contents: turns.map((turn) => ({
-                  role: turn.role === "assistant" ? "model" : "user",
-                  parts: [{ text: turn.content }],
-                })),
-                generationConfig: {
-                  temperature: 0.4,
-                  maxOutputTokens: 1200,
-                },
-              }),
-              signal: request.signal,
-            }
+              model: "openai/gpt-6-astra",
+              instructions: buildAssistantInstructions(),
+              input: turns.map(({ role, content }) => ({ role, content })),
+              reasoning: { effort: "low" },
+              max_output_tokens: 1200,
+            },
+            { signal: request.signal },
           );
-
-          if (!response.ok) {
-            const errorDetails = await response.text();
-            console.error("Gemini API error:", response.status, errorDetails);
-
-            return Response.json(
-              {
-                error:
-                  response.status === 429
-                    ? "Gemini usage limit reached. Please try again later."
-                    : "Gemini could not generate an answer. Please try again.",
-              },
-              { status: response.status === 429 ? 429 : 502 }
-            );
-          }
-
-          const result = await response.json();
-
-          const answer =
-            result.candidates?.[0]?.content?.parts
-              ?.map((part: { text?: string }) => part.text || "")
-              .join("")
-              .trim() || "";
-
-          if (!answer) {
-            return Response.json(
-              { error: "Gemini returned an empty response." },
-              { status: 502 }
-            );
-          }
-
+          const encoder = new TextEncoder();
+          const answer = new ReadableStream<Uint8Array>({
+            async start(controller) {
+              let hasText = false;
+              try {
+                for await (const event of stream) {
+                  if (event.type === "response.output_text.delta" || event.type === "response.refusal.delta") {
+                    hasText = true;
+                    controller.enqueue(encoder.encode(event.delta));
+                  }
+                }
+                if (!hasText && !request.signal.aborted) {
+                  controller.enqueue(encoder.encode("I couldn't produce an answer. Please try again."));
+                }
+              } catch (error) {
+                if (!request.signal.aborted) controller.enqueue(encoder.encode(`\n\n${answerError(error)}`));
+              } finally {
+                controller.close();
+              }
+            },
+          });
           return new Response(answer, {
             headers: {
               "Content-Type": "text/plain; charset=utf-8",
@@ -136,11 +110,9 @@ export const Route = createFileRoute("/api/assistant")({
             },
           });
         } catch (error) {
-          console.error("Assistant error:", error);
-
           return Response.json(
-            { error: "Something went wrong. Please try again." },
-            { status: 500 }
+            { error: answerError(error) },
+            { status: error instanceof GatewayError && error.httpStatus === 429 ? 429 : 502 }
           );
         }
       },
