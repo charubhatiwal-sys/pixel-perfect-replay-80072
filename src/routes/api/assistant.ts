@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/assistant")({
             );
           }
 
-          const apiKey = process.env.GEMINI_API_KEY;
+          const apiKey = process.env['GEMINI_API_KEY'];
 
           if (!apiKey) {
             return Response.json(
